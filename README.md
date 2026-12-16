@@ -31,3 +31,15 @@
 | `data/events.json` | สำเนาปฏิทินกิจกรรมเก็บพอร์ต |
 
 โจทย์ทั้งหมดแต่งขึ้นใหม่ตามแนวหลักสูตร ไม่ใช่ข้อสอบจริง
+
+## แยกโปรเจกต์ Firebase ของพีร์เอง
+
+1. เปิด https://console.firebase.google.com แล้วกด **Add project** ตั้งชื่อ เช่น `peer2med` (ปิด Google Analytics ได้)
+2. **Build → Authentication → Get started → Sign-in method → Anonymous → Enable**
+3. ใน Authentication เดียวกัน ไปที่ **Settings → Authorized domains → Add domain** แล้วใส่ `baheang.github.io`
+4. **Build → Firestore Database → Create database** เลือกตำแหน่ง `asia-southeast1` (สิงคโปร์) และเลือก production mode
+5. ในแท็บ **Rules** ของ Firestore ให้วางเนื้อหาไฟล์ `firestore.rules` ทั้งหมดแทนของเดิม แล้วกด **Publish**
+6. **Project settings (รูปเฟือง) → Your apps → `</>` (Web)** ตั้งชื่อแอป แล้วคัดลอกค่า `firebaseConfig`
+7. ใน `js/firebase-config.js` ให้แทน `FB_CONFIG` ด้วยค่าใหม่ และเปลี่ยน `FB_CODE_PREFIX` เป็น `"PEER"`
+
+หลังเปลี่ยนแล้ว ทุกเครื่องต้องสร้างรหัสครอบครัวใหม่ (รูปแบบ `PEER-XXXXX-XXXXX`) เพราะรหัส PHUM เดิมอยู่ในโปรเจกต์ของน้องภูมิ

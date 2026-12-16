@@ -4,13 +4,16 @@
 (function(){
   if (window.claude || /(^|\.)claude\.(ai|com)$|claudeusercontent/.test(location.hostname)) return;
   var FAM_KEY = 'peer-med-fam';
+  var PFX = String(window.FB_CODE_PREFIX || 'PHUM').toUpperCase();
+  var CODE_RE = new RegExp('^' + PFX + '-[A-Z0-9]{5}-[A-Z0-9]{5}$');
   var code = ''; try { code = (localStorage.getItem(FAM_KEY) || '').toUpperCase(); } catch (e) {}
+  if (!CODE_RE.test(code)) code = ''; // a code from another Firebase project cannot sync here
   var hasFB = !!window.FB_CONFIG;
   window.FBSHIM = {
-    code: code, on: hasFB,
-    setCode: function(c){ c = String(c || '').toUpperCase().replace(/[^A-Z0-9-]/g, ''); if (!/^PHUM-[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(c)) return false; try { localStorage.setItem(FAM_KEY, c); } catch (e) { return false; } location.reload(); return true; },
+    code: code, on: hasFB, prefix: PFX,
+    setCode: function(c){ c = String(c || '').toUpperCase().replace(/[^A-Z0-9-]/g, ''); if (!CODE_RE.test(c)) return false; try { localStorage.setItem(FAM_KEY, c); } catch (e) { return false; } location.reload(); return true; },
     clear: function(){ try { localStorage.removeItem(FAM_KEY); } catch (e) {} location.reload(); },
-    newCode: function(){ var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = 'PHUM-'; var r = new Uint32Array(10); crypto.getRandomValues(r); for (var i = 0; i < 10; i++) { if (i === 5) s += '-'; s += A[r[i] % A.length]; } return s; }
+    newCode: function(){ var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = PFX + '-'; var r = new Uint32Array(10); crypto.getRandomValues(r); for (var i = 0; i < 10; i++) { if (i === 5) s += '-'; s += A[r[i] % A.length]; } return s; }
   };
   var FB_VER = '10.14.1';
   function loadJS(src){ return new Promise(function(ok, no){ var el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = function(){ no(new Error('load ' + src)); }; document.head.appendChild(el); }); }

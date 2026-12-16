@@ -1,0 +1,18 @@
+rules_version = '2';
+// Rules for the พีร์พิชิตหมอ Firebase project.
+// Each family's data lives at families/<code>/data/<doc>; the code is the shared secret
+// between devices, so it must be long and random (PEER-XXXXX-XXXXX, ~50 bits).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function okCode(code) { return code.matches('PEER-[A-Z0-9]{5}-[A-Z0-9]{5}'); }
+    match /families/{code}/data/{docId} {
+      allow read, delete: if request.auth != null && okCode(code);
+      allow create, update: if request.auth != null && okCode(code)
+        && docId.size() <= 200
+        && request.resource.data.keys().hasOnly(['j', 'at', 't'])
+        && request.resource.data.j is string
+        && request.resource.data.j.size() < 900000;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
