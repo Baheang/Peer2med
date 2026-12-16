@@ -8,9 +8,9 @@
   var hasFB = !!window.FB_CONFIG;
   window.FBSHIM = {
     code: code, on: hasFB,
-    setCode: function(c){ c = String(c || '').toUpperCase().replace(/[^A-Z0-9-]/g, ''); if (c.length < 6) return false; try { localStorage.setItem(FAM_KEY, c); } catch (e) { return false; } location.reload(); return true; },
+    setCode: function(c){ c = String(c || '').toUpperCase().replace(/[^A-Z0-9-]/g, ''); if (!/^PHUM-[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(c)) return false; try { localStorage.setItem(FAM_KEY, c); } catch (e) { return false; } location.reload(); return true; },
     clear: function(){ try { localStorage.removeItem(FAM_KEY); } catch (e) {} location.reload(); },
-    newCode: function(){ var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = 'PEER-'; var r = new Uint32Array(6); crypto.getRandomValues(r); for (var i = 0; i < 6; i++) s += A[r[i] % A.length]; return s; }
+    newCode: function(){ var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = 'PHUM-'; var r = new Uint32Array(10); crypto.getRandomValues(r); for (var i = 0; i < 10; i++) { if (i === 5) s += '-'; s += A[r[i] % A.length]; } return s; }
   };
   var FB_VER = '10.14.1';
   function loadJS(src){ return new Promise(function(ok, no){ var el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = function(){ no(new Error('load ' + src)); }; document.head.appendChild(el); }); }

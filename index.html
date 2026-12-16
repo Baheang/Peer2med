@@ -814,7 +814,7 @@ function FamilyCard(){
   if(F.code) return `<div class="card" style="margin-top:14px"><h3>ซิงก์ข้ามเครื่อง (รหัสครอบครัว)</h3><div class="famcode">${esc(F.code)}</div><p class="note" style="margin:0">ใส่รหัสนี้ในมือถือ คอม และเครื่องของผู้ปกครอง แล้วทุกเครื่องจะเห็นความคืบหน้าเดียวกัน · สถานะ: <span data-sync>${syncLabel()}</span></p><button class="btn gh w" style="margin-top:10px" data-famoff="1">เลิกใช้รหัสนี้ในเครื่องนี้</button></div>`;
   return `<div class="card" style="margin-top:14px"><h3>ซิงก์ข้ามเครื่อง (รหัสครอบครัว)</h3><p class="note" style="margin:0 0 10px">ตอนนี้บันทึกเฉพาะเครื่องนี้ สร้างรหัสใหม่ที่เครื่องแรก แล้วนำรหัสเดียวกันไปใส่ในเครื่องอื่น</p>
     <button class="btn or w" data-famnew="1">สร้างรหัสครอบครัวใหม่</button>
-    <input id="famin" placeholder="หรือใส่รหัส เช่น PEER-AB12CD" autocomplete="off" style="display:block;width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:inherit;font-size:16px;text-transform:uppercase">
+    <input id="famin" placeholder="หรือใส่รหัส เช่น PHUM-AB12C-DE34F" autocomplete="off" style="display:block;width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:inherit;font-size:16px;text-transform:uppercase">
     <button class="btn gh w" style="margin-top:8px" data-famjoin="1">ใช้รหัสนี้</button></div>`;
 }
 /* ---------- STUDY GATE (study >= 5 min before practice) ---------- */
