@@ -1,0 +1,247 @@
+{
+"chem/rate": {
+"f": "img/chem_rate.png",
+"t": "Activation energy.svg",
+"lic": "Copyrighted free use",
+"by": "ไม่ระบุ",
+"src": "https://commons.wikimedia.org/wiki/File:Activation_energy.svg"
+},
+"bio/cell": {
+"f": "img/bio_cell.png",
+"t": "Animal cell structure en.svg",
+"lic": "Public domain",
+"by": "LadyofHats (Mariana Ruiz)",
+"src": "https://commons.wikimedia.org/wiki/File:Animal_cell_structure_en.svg"
+},
+"chem/atom": {
+"f": "img/chem_atom.png",
+"t": "Bohr-atom-PAR.svg",
+"lic": "CC BY-SA 3.0",
+"by": "JabberWok at English Wikipedia",
+"src": "https://commons.wikimedia.org/wiki/File:Bohr_atom_model.svg"
+},
+"chem/gas": {
+"f": "img/chem_gas.gif",
+"t": "Boyles Law animated.gif",
+"lic": "Public domain",
+"by": "NASA's Glenn Research Center",
+"src": "https://commons.wikimedia.org/wiki/File:Boyles_Law_animated.gif"
+},
+"bio/gene": {
+"f": "img/bio_gene.png",
+"t": "DNA chemical structure.svg",
+"lic": "CC BY-SA 3.0",
+"by": "Madprime (talk · contribs)",
+"src": "https://commons.wikimedia.org/wiki/File:DNA_chemical_structure.svg"
+},
+"bio/evo": {
+"f": "img/bio_evo.jpg",
+"t": "Darwin's finches by Gould.jpg",
+"lic": "Public domain",
+"by": "John Gould (14.Sep.1804 - 3.Feb.1881)",
+"src": "https://commons.wikimedia.org/wiki/File:Darwin%27s_finches_by_Gould.jpg"
+},
+"bio/circ": {
+"f": "img/bio_circ.png",
+"t": "Diagram of the human heart (cropped).svg",
+"lic": "CC BY-SA 3.0",
+"by": "Wapcaplet",
+"src": "https://commons.wikimedia.org/wiki/File:Diagram_of_the_human_heart_(cropped).svg"
+},
+"bio/digest": {
+"f": "img/bio_digest.png",
+"t": "Digestive system diagram en.svg",
+"lic": "Public domain",
+"by": "Mariana Ruiz, Jmarchn",
+"src": "https://commons.wikimedia.org/wiki/File:Digestive_system_diagram_en.svg"
+},
+"bio/eco": {
+"f": "img/bio_eco.png",
+"t": "Ecological Pyramid.svg",
+"lic": "CC BY-SA 4.0",
+"by": "Swiggity.Swag.YOLO.Bro",
+"src": "https://commons.wikimedia.org/wiki/File:Ecological_Pyramid.svg"
+},
+"bio/endo": {
+"f": "img/bio_endo.png",
+"t": "Endocrine English.svg",
+"lic": "CC BY-SA 4.0",
+"by": "OpenStax & Tomáš Kebert & umimeto.org",
+"src": "https://commons.wikimedia.org/wiki/File:Endocrine_English.svg"
+},
+"physics/force": {
+"f": "img/physics_force.png",
+"t": "Free body diagram2.svg",
+"lic": "CC0",
+"by": "Krishnavedala",
+"src": "https://commons.wikimedia.org/wiki/File:Free_body_diagram2.svg"
+},
+"chem/redox": {
+"f": "img/chem_redox.png",
+"t": "Galvanic Cell.svg",
+"lic": "CC BY-SA 3.0",
+"by": "Gringer",
+"src": "https://commons.wikimedia.org/wiki/File:Galvanic_Cell.svg"
+},
+"physics/proj": {
+"f": "img/physics_proj.png",
+"t": "Ideal projectile motion for different angles.svg",
+"lic": "CC BY-SA 3.0",
+"by": "Cmglee",
+"src": "https://commons.wikimedia.org/wiki/File:Ideal_projectile_motion_for_different_angles.svg"
+},
+"bio/biochem": {
+"f": "img/bio_biochem.png",
+"t": "Induced fit diagram.svg",
+"lic": "Public domain",
+"by": "Created by TimVickers, vectorized by Fvasconcellos",
+"src": "https://commons.wikimedia.org/wiki/File:Induced_fit_diagram.svg"
+},
+"bio/resp": {
+"f": "img/bio_resp.png",
+"t": "Kidney Nephron.png",
+"lic": "CC BY 3.0",
+"by": "Artwork by Holly Fischer",
+"src": "https://commons.wikimedia.org/wiki/File:Kidney_Nephron.png"
+},
+"physics/light": {
+"f": "img/physics_light.png",
+"t": "Lens1.svg",
+"lic": "CC BY-SA 3.0",
+"by": "DrBob at English Wikipedia",
+"src": "https://commons.wikimedia.org/wiki/File:Lens1.svg"
+},
+"bio/division": {
+"f": "img/bio_division.png",
+"t": "Major events in mitosis.svg",
+"lic": "Public domain",
+"by": "Mysid",
+"src": "https://commons.wikimedia.org/wiki/File:Major_events_in_mitosis.svg"
+},
+"bio/plantrep": {
+"f": "img/bio_plantrep.png",
+"t": "Mature flower diagram.svg",
+"lic": "Public domain",
+"by": "Mariana Ruiz LadyofHats",
+"src": "https://commons.wikimedia.org/wiki/File:Mature_flower_diagram.svg"
+},
+"bio/nerve": {
+"f": "img/bio_nerve.png",
+"t": "Neuron Hand-tuned.svg",
+"lic": "CC BY-SA 3.0",
+"by": "Quasar Jarosz at English Wikipedia",
+"src": "https://commons.wikimedia.org/wiki/File:Neuron_Hand-tuned.svg"
+},
+"math/dist": {
+"f": "img/math_dist.png",
+"t": "Normal Distribution PDF.svg",
+"lic": "Public domain",
+"by": "Inductiveload",
+"src": "https://commons.wikimedia.org/wiki/File:Normal_Distribution_PDF.svg"
+},
+"chem/acid": {
+"f": "img/chem_acid.png",
+"t": "PH Scale.svg",
+"lic": "CC BY 3.0",
+"by": "Edward Stevens",
+"src": "https://commons.wikimedia.org/wiki/File:PH_Scale.svg"
+},
+"physics/heat": {
+"f": "img/physics_heat.png",
+"t": "Phase change - en.svg",
+"lic": "Public domain",
+"by": "F l a n k e r, penubag",
+"src": "https://commons.wikimedia.org/wiki/File:Phase_change_-_en.svg"
+},
+"physics/modern": {
+"f": "img/physics_modern.png",
+"t": "Photoelectric effect.svg",
+"lic": "CC BY-SA 3.0",
+"by": "Wolfmankurd",
+"src": "https://commons.wikimedia.org/wiki/File:Photoelectric_effect.svg"
+},
+"chem/polymer": {
+"f": "img/chem_polymer.png",
+"t": "Polyethylene-repeat-2D-flat.png",
+"lic": "Public domain",
+"by": "ไม่ระบุ",
+"src": "https://commons.wikimedia.org/wiki/File:Polyethylene-repeat-2D-flat.png"
+},
+"bio/biotech": {
+"f": "img/bio_biotech.png",
+"t": "Polymerase chain reaction.svg",
+"lic": "CC BY-SA 3.0",
+"by": "Enzoklop",
+"src": "https://commons.wikimedia.org/wiki/File:Polymerase_chain_reaction.svg"
+},
+"bio/mendel": {
+"f": "img/bio_mendel.png",
+"t": "Punnett square mendel flowers.svg",
+"lic": "CC BY-SA 3.0",
+"by": "Madprime",
+"src": "https://commons.wikimedia.org/wiki/File:Punnett_square_mendel_flowers.svg"
+},
+"physics/elec": {
+"f": "img/physics_elec.png",
+"t": "Resistors in parallel.svg",
+"lic": "CC BY-SA 3.0",
+"by": "Omegatron",
+"src": "https://commons.wikimedia.org/wiki/File:Resistors_in_parallel.svg"
+},
+"physics/shm": {
+"f": "img/physics_shm.gif",
+"t": "Simple Harmonic Motion Orbit.gif",
+"lic": "Public domain",
+"by": "Mazemaster",
+"src": "https://commons.wikimedia.org/wiki/File:Simple_Harmonic_Motion_Orbit.gif"
+},
+"chem/ptable": {
+"f": "img/chem_ptable.png",
+"t": "Simple Periodic Table Chart-en.svg",
+"lic": "Public domain",
+"by": "Offnfopt",
+"src": "https://commons.wikimedia.org/wiki/File:Simple_Periodic_Table_Chart-en.svg"
+},
+"bio/plant": {
+"f": "img/bio_plant.png",
+"t": "Simple photosynthesis overview.svg",
+"lic": "CC BY-SA 4.0",
+"by": "Daniel Mayer (mav) - original imageVector version by Yerpo",
+"src": "https://commons.wikimedia.org/wiki/File:Simple_photosynthesis_overview.svg"
+},
+"physics/wave": {
+"f": "img/physics_wave.png",
+"t": "Sine wavelength.svg",
+"lic": "CC BY-SA 3.0",
+"by": "Dicklyon (Richard F. Lyon)",
+"src": "https://commons.wikimedia.org/wiki/File:Sine_wavelength.svg"
+},
+"physics/mag": {
+"f": "img/physics_mag.png",
+"t": "Transformer3d col3.svg",
+"lic": "CC BY-SA 3.0",
+"by": "BillC at English Wikipedia",
+"src": "https://commons.wikimedia.org/wiki/File:Transformer3d_col3.svg"
+},
+"physics/circ": {
+"f": "img/physics_circ.png",
+"t": "Uniform circular motion.svg",
+"lic": "CC BY-SA 3.0",
+"by": "Original by User:Brews_ohare, SVGed by User:Sjlegg",
+"src": "https://commons.wikimedia.org/wiki/File:Uniform_circular_motion.svg"
+},
+"math/trig": {
+"f": "img/math_trig.png",
+"t": "Unit circle angles color.svg",
+"lic": "Public domain",
+"by": "Jim.belk",
+"src": "https://commons.wikimedia.org/wiki/File:Unit_circle_angles_color.svg"
+},
+"chem/bond": {
+"f": "img/chem_bond.png",
+"t": "VSEPR geometries.PNG",
+"lic": "Public domain",
+"by": "Dr. Regina Frey, Washington University in St. Louis",
+"src": "https://commons.wikimedia.org/wiki/File:VSEPR_geometries.PNG"
+}
+}

@@ -1,0 +1,185 @@
+const { mcq, pairGen, fixedGen } = require('./common');
+const WHY = require('./why');
+const T = [];
+const add = (id, name, g, note, gens, q, src) => T.push({ id, name, g, note, gens, q, src });
+
+const VOCAB = [['abundant', 'plentiful'], ['accurate', 'precise'], ['adequate', 'sufficient'], ['alleviate', 'relieve'], ['ambiguous', 'unclear'], ['anticipate', 'expect'], ['apparent', 'obvious'], ['assess', 'evaluate'], ['beneficial', 'advantageous'], ['brief', 'short'], ['candid', 'frank'], ['cease', 'stop'], ['comprehend', 'understand'], ['conceal', 'hide'], ['consequence', 'result'], ['crucial', 'vital'], ['decline', 'decrease'], ['deteriorate', 'worsen'], ['diligent', 'hardworking'], ['diminish', 'reduce'], ['eliminate', 'remove'], ['enhance', 'improve'], ['essential', 'necessary'], ['evident', 'clear'], ['fragile', 'delicate'], ['frequent', 'common'], ['hazardous', 'dangerous'], ['hostile', 'unfriendly'], ['immense', 'huge'], ['inevitable', 'unavoidable'], ['inquire', 'ask'], ['isolate', 'separate'], ['meticulous', 'careful'], ['modify', 'change'], ['obsolete', 'outdated'], ['obtain', 'acquire'], ['persist', 'continue'], ['precede', 'come before'], ['prohibit', 'forbid'], ['prominent', 'well-known'], ['rapid', 'fast'], ['reluctant', 'unwilling'], ['scarce', 'rare'], ['significant', 'important'], ['substantial', 'considerable'], ['sufficient', 'enough'], ['tedious', 'boring'], ['transparent', 'clear'], ['vague', 'indistinct'], ['vigorous', 'energetic'], ['compassionate', 'sympathetic'], ['contagious', 'infectious'], ['chronic', 'long-lasting'], ['acute', 'sudden and severe'], ['benign', 'harmless'], ['fatigue', 'tiredness'], ['prescribe', 'order (a medicine)'], ['recover', 'get better'], ['symptom', 'sign of illness'], ['diagnose', 'identify (a disease)']];
+add('vocab', 'Vocabulary (คำศัพท์และความหมาย)', 4, [
+  'อ่านประโยคทั้งประโยคก่อนเลือก ใช้ context clue',
+  'จำคำศัพท์เป็นกลุ่ม synonym / antonym',
+  'คำศัพท์แพทย์พบบ่อย: chronic, acute, benign, contagious, symptom, diagnose'
+], [pairGen(VOCAB, (k) => `Choose the word closest in meaning to “<b>${k}</b>”.`, { reverse: true, rtpl: (v) => `Which word means “<b>${v}</b>”?` })], 100, 'แนว A-Level / TGAT');
+
+const G = [
+  ['She ___ to school every day.', 'walks', ['walk', 'walking', 'is walk'], 'ประธานเอกพจน์บุรุษที่ 3 + Present Simple เติม -s'],
+  ['Peera ___ biology since he was in Grade 10.', 'has studied', ['studies', 'studied', 'is studying'], 'since + จุดเวลาในอดีต ใช้ Present Perfect'],
+  ['When I arrived, the lecture ___.', 'had already started', ['already starts', 'has already started', 'already starting'], 'เหตุการณ์เกิดก่อนอีกเหตุการณ์ในอดีต ใช้ Past Perfect'],
+  ['If I ___ you, I would apply to medical school.', 'were', ['am', 'was being', 'will be'], 'Conditional type 2 ใช้ were กับทุกประธาน'],
+  ['If it rains tomorrow, we ___ the trip.', 'will cancel', ['would cancel', 'cancelled', 'had cancelled'], 'Conditional type 1: If + Present, will + V1'],
+  ['If she had studied harder, she ___ the exam.', 'would have passed', ['would pass', 'will pass', 'had passed'], 'Conditional type 3: If + had V3, would have V3'],
+  ['The patient ___ by the doctor at the moment.', 'is being examined', ['is examining', 'examined', 'has examining'], 'Passive voice + Present Continuous'],
+  ['The new hospital ___ in 2020.', 'was built', ['built', 'has built', 'is building'], 'Passive voice ในอดีต was/were + V3'],
+  ['Neither the students nor the teacher ___ aware of the change.', 'was', ['were', 'are', 'have been'], 'Neither…nor กริยาตามประธานตัวใกล้ (the teacher)'],
+  ['Each of the students ___ a laptop.', 'has', ['have', 'are having', 'having'], 'Each of + plural noun ใช้กริยาเอกพจน์'],
+  ['The number of applicants ___ increasing every year.', 'is', ['are', 'were', 'have been'], 'The number of ใช้กริยาเอกพจน์'],
+  ['A number of students ___ absent today.', 'are', ['is', 'was', 'has been'], 'A number of = many ใช้กริยาพหูพจน์'],
+  ['He is the man ___ car was stolen.', 'whose', ['who', 'whom', 'which'], 'whose แสดงความเป็นเจ้าของ'],
+  ['This is the hospital ___ I was born.', 'where', ['which', 'that', 'who'], 'where ใช้แทนสถานที่ที่ตามด้วยประโยคสมบูรณ์'],
+  ['The doctor ___ treated me was very kind.', 'who', ['whom', 'which', 'whose'], 'who แทนคน ทำหน้าที่ประธาน'],
+  ['I look forward to ___ from you.', 'hearing', ['hear', 'heard', 'be heard'], 'look forward to + V-ing'],
+  ['She avoided ___ about the result.', 'talking', ['to talk', 'talk', 'talked'], 'avoid + V-ing'],
+  ['They decided ___ abroad for their studies.', 'to go', ['going', 'go', 'gone'], 'decide + to V'],
+  ['I am used to ___ up early.', 'getting', ['get', 'got', 'be getting'], 'be used to + V-ing (เคยชิน)'],
+  ['He used to ___ football every evening.', 'play', ['playing', 'played', 'plays'], 'used to + V1 (เคยทำในอดีต)'],
+  ['By next year, Peera ___ his high school education.', 'will have completed', ['completes', 'will complete', 'has completed'], 'By + อนาคต ใช้ Future Perfect'],
+  ['While she ___ dinner, the phone rang.', 'was cooking', ['cooked', 'is cooking', 'has cooked'], 'เหตุการณ์กำลังเกิดถูกแทรก ใช้ Past Continuous'],
+  ['Hardly ___ the room when the alarm went off.', 'had he entered', ['he had entered', 'he entered', 'did he entered'], 'Inversion หลัง Hardly'],
+  ['Not only ___ smart, but she is also kind.', 'is she', ['she is', 'she was', 'does she'], 'Inversion หลัง Not only'],
+  ['The more you practice, ___ you become.', 'the better', ['the best', 'better', 'more better'], 'The + comparative …, the + comparative'],
+  ['This is ___ book I have ever read.', 'the most interesting', ['more interesting', 'most interesting', 'the more interesting'], 'Superlative + ever'],
+  ['She is not ___ tall as her brother.', 'as', ['so much', 'more', 'than'], 'not as … as'],
+  ['I suggest that he ___ a doctor immediately.', 'see', ['sees', 'saw', 'will see'], 'Subjunctive หลัง suggest that ใช้ V1 ไม่เติม s'],
+  ['It is essential that every student ___ on time.', 'be', ['is', 'are', 'was'], 'Subjunctive หลัง It is essential that ใช้ V1'],
+  ['I wish I ___ more time to study.', 'had', ['have', 'will have', 'having'], 'wish (ปัจจุบัน) + Past Simple'],
+  ['She had her blood pressure ___.', 'checked', ['check', 'checking', 'to check'], 'Causative: have + object + V3'],
+  ['The teacher made us ___ the essay again.', 'rewrite', ['to rewrite', 'rewriting', 'rewritten'], 'make + object + V1'],
+  ['___ tired, she continued working.', 'Although she was', ['Despite she was', 'Because she was', 'In spite'], 'Although + clause'],
+  ['___ the heavy rain, the match continued.', 'Despite', ['Although', 'Even though', 'Because'], 'Despite + noun phrase'],
+  ['He studied hard; ___, he failed the test.', 'however', ['therefore', 'moreover', 'because'], 'however แสดงความขัดแย้ง'],
+  ['She was ill, ___ she stayed at home.', 'so', ['but', 'although', 'unless'], 'so แสดงผลลัพธ์'],
+  ['You will not pass ___ you study harder.', 'unless', ['if', 'because', 'although'], 'unless = if … not'],
+  ['There is ___ water left in the bottle.', 'little', ['few', 'many', 'a few'], 'little ใช้กับนามนับไม่ได้'],
+  ['I have ___ friends in Bangkok, so I am not lonely.', 'a few', ['a little', 'little', 'much'], 'a few + นามนับได้ (มีบ้าง)'],
+  ['She speaks English very ___.', 'fluently', ['fluent', 'fluency', 'more fluent'], 'ขยายกริยาใช้ adverb'],
+  ['The results were ___ surprising.', 'quite', ['quiet', 'quit', 'quietly'], 'quite = ค่อนข้าง'],
+  ['He gave me some useful ___.', 'advice', ['advices', 'advise', 'an advice'], 'advice เป็นนามนับไม่ได้'],
+  ['The ___ of this medicine must be monitored.', 'effects', ['affects', 'effective', 'affection'], 'effect (n.) ผล ; affect (v.)'],
+  ['Smoking can ___ your health.', 'affect', ['effect', 'effective', 'affection'], 'affect (v.) ส่งผลต่อ'],
+  ['She is interested ___ neuroscience.', 'in', ['on', 'at', 'for'], 'interested in'],
+  ['He is good ___ solving problems.', 'at', ['in', 'on', 'with'], 'good at'],
+  ['The patient is suffering ___ a high fever.', 'from', ['of', 'with', 'by'], 'suffer from'],
+  ['I have lived here ___ ten years.', 'for', ['since', 'during', 'in'], 'for + ช่วงเวลา'],
+  ['She was born ___ 15 May 2009.', 'on', ['in', 'at', 'by'], 'on + วันที่'],
+  ['This medicine should be taken ___ meals.', 'after', ['since', 'until', 'during to'], 'after meals = หลังอาหาร'],
+  ['“Do you mind ___ the window?”', 'opening', ['to open', 'open', 'opened'], 'mind + V-ing'],
+  ['He denied ___ the money.', 'taking', ['to take', 'take', 'taken'], 'deny + V-ing'],
+  ['The students were too tired ___ the lecture.', 'to follow', ['following', 'follow', 'followed'], 'too + adj + to V'],
+  ['She is old enough ___ alone.', 'to travel', ['traveling', 'travel', 'travels'], 'adj + enough + to V'],
+  ['He asked me where ___.', 'I lived', ['did I live', 'do I live', 'I live?'], 'Reported question ใช้ลำดับประโยคบอกเล่าและ backshift'],
+  ['She said that she ___ tired.', 'was', ['is', 'be', 'has been being'], 'Reported speech: is → was'],
+  ['It\'s time we ___ home.', 'went', ['go', 'going', 'will go'], 'It\'s time + S + V2'],
+  ['You had better ___ a rest.', 'take', ['to take', 'taking', 'took'], 'had better + V1'],
+  ['The book, ___ I bought yesterday, is about genetics.', 'which', ['that', 'who', 'what'], 'Non-defining relative clause ใช้ which ไม่ใช้ that'],
+  ['___ is important is your attitude.', 'What', ['That', 'Which', 'It'], 'What-clause เป็นประธาน'],
+  ['Having finished the exam, ___.', 'the students left the room', ['the room was left by the students', 'it was time to leave', 'the bell rang'], 'Participle clause ประธานต้องเป็นผู้กระทำเดียวกัน'],
+  ['The data ___ collected from 500 participants.', 'were', ['was being to', 'is been', 'are be'], 'data (พหูพจน์ในภาษาวิชาการ) were + V3'],
+  ['Not until he got home ___ he had lost his key.', 'did he realize', ['he realized', 'he did realize', 'realized he'], 'Inversion หลัง Not until'],
+  ['She would rather ___ at home tonight.', 'stay', ['to stay', 'staying', 'stayed'], 'would rather + V1'],
+  ['He must ___ the bus; he is not here yet.', 'have missed', ['miss', 'missed', 'be missed'], 'must have V3 = คาดเดาอดีตอย่างมั่นใจ'],
+  ['You should ___ me earlier. Now it\'s too late.', 'have told', ['tell', 'told', 'be told'], 'should have V3 = ควรทำแต่ไม่ได้ทำ'],
+  ['The researchers found that the vaccine was ___ effective than expected.', 'more', ['most', 'much', 'very'], 'เปรียบเทียบขั้นกว่า more … than'],
+  ['Scarcely ___ when it started to rain.', 'had we arrived', ['we had arrived', 'we arrived', 'did we arrived'], 'Inversion หลัง Scarcely … when'],
+  ['Both Peera and his sister ___ to become doctors.', 'want', ['wants', 'is wanting', 'has wanted'], 'Both A and B ใช้กริยาพหูพจน์'],
+  ['Mathematics ___ my favorite subject.', 'is', ['are', 'were', 'have been'], 'ชื่อวิชาลงท้าย -s เป็นเอกพจน์'],
+];
+add('grammar', 'Grammar & Structure (ไวยากรณ์)', 5, [
+  'Tense: Present Perfect (since/for), Past Perfect, Future Perfect',
+  'Conditional 1/2/3 และ wish',
+  'Subject-verb agreement: each, the number of, neither…nor',
+  'Gerund vs Infinitive ; Inversion หลัง Hardly / Not only / Not until'
+], [fixedGen(G.map((g, i) => [`Choose the best answer: ${g[0]}`, g[1], g[2], g[3], undefined, undefined, WHY.G[i]]))], G.length, 'แนว A-Level / TGAT');
+
+const C = [
+  ['A: How are you feeling today?<br>B: ___', 'Much better, thank you.', ['Yes, I do.', 'I am a doctor.', 'Nice to meet you too.'], 'ตอบคำถามเรื่องอาการ'],
+  ['A: Would you like some coffee?<br>B: ___', 'No, thanks. I\'ve just had some.', ['Yes, I like it.', 'I would.', 'Coffee is black.'], 'ปฏิเสธอย่างสุภาพ'],
+  ['A: I\'m sorry I\'m late.<br>B: ___', 'That\'s all right. Come in.', ['You\'re welcome.', 'Me too.', 'Congratulations!'], 'ตอบรับคำขอโทษ'],
+  ['A: Thank you so much for your help.<br>B: ___', 'You\'re welcome.', ['That\'s right.', 'Never mind.', 'Same to you.'], 'ตอบรับคำขอบคุณ'],
+  ['A: I passed the medical entrance exam!<br>B: ___', 'Congratulations! I\'m so happy for you.', ['Better luck next time.', 'What a pity!', 'Take care.'], 'แสดงความยินดี'],
+  ['A: I failed my driving test again.<br>B: ___', 'Don\'t worry. You\'ll do better next time.', ['Congratulations!', 'Good for you!', 'You deserve it.'], 'ปลอบใจ'],
+  ['A: Could you tell me the way to the pharmacy?<br>B: ___', 'Go straight and turn left at the corner.', ['Yes, I could.', 'It\'s 50 baht.', 'I don\'t like medicine.'], 'บอกทาง'],
+  ['A: Do you mind if I open the window?<br>B: ___', 'Not at all. Go ahead.', ['Yes, please open it.', 'No, I mind.', 'Yes, I don\'t.'], 'Do you mind… ตอบ Not at all = อนุญาต'],
+  ['A: What seems to be the problem?<br>B: ___', 'I\'ve had a sore throat for three days.', ['I\'m fine, thanks.', 'It\'s a problem.', 'No problem at all.'], 'แพทย์ถามอาการ'],
+  ['Doctor: Are you allergic to any medication?<br>Patient: ___', 'Yes, I\'m allergic to penicillin.', ['Yes, I like medicine.', 'No, I\'m a student.', 'I have a headache.'], 'การซักประวัติแพ้ยา'],
+  ['Nurse: Please roll up your sleeve.<br>Patient: ___', 'Will it hurt?', ['Thank you for the meal.', 'See you tomorrow.', 'I\'m allergic to sleeves.'], 'สถานการณ์ฉีดยา'],
+  ['A: Let\'s study together this evening.<br>B: ___', 'That sounds great. What time?', ['Yes, I studied.', 'No, you can\'t.', 'I\'m very well.'], 'ตอบรับคำชวน'],
+  ['A: Can I borrow your notes?<br>B: ___', 'Sure, here you are.', ['Yes, you borrow.', 'No problem, I can.', 'Here are you.'], 'ให้ยืมของ'],
+  ['A: Have a nice weekend!<br>B: ___', 'You too!', ['Me too!', 'Yes, it is.', 'So do I.'], 'ตอบคำอวยพร'],
+  ['A: I don\'t like spicy food.<br>B: ___', 'Neither do I.', ['So do I.', 'I do too.', 'Neither I do.'], 'เห็นด้วยกับประโยคปฏิเสธ'],
+  ['A: I love reading science books.<br>B: ___', 'So do I.', ['Neither do I.', 'So I do.', 'Me neither.'], 'เห็นด้วยกับประโยคบอกเล่า'],
+  ['A: May I speak to Dr. Somchai, please?<br>B: ___', 'Hold on, please. I\'ll put you through.', ['Speaking is me.', 'Yes, you may speak.', 'He is a doctor.'], 'การโทรศัพท์'],
+  ['A: I think we should start revising now.<br>B: ___', 'I couldn\'t agree more.', ['I couldn\'t agree less.', 'You\'re welcome.', 'Never mind.'], 'couldn\'t agree more = เห็นด้วยอย่างยิ่ง'],
+  ['A: How often do you exercise?<br>B: ___', 'Three times a week.', ['For two hours.', 'At the gym.', 'Since last year.'], 'How often ถามความถี่'],
+  ['A: How long have you had this cough?<br>B: ___', 'For about a week.', ['Very long.', 'Three times a day.', 'Yesterday morning.'], 'How long ถามระยะเวลา'],
+  ['A: Excuse me, is this seat taken?<br>B: ___', 'No, please sit down.', ['Yes, sit down.', 'Excuse me too.', 'It\'s a seat.'], 'ที่นั่งว่าง'],
+  ['A: Could you speak more slowly, please?<br>B: ___', 'Sure. Sorry about that.', ['No, I couldn\'t speak.', 'You\'re welcome.', 'I speak English.'], 'ขอให้พูดช้าลง'],
+  ['Patient: How often should I take this medicine?<br>Pharmacist: ___', 'Twice a day after meals.', ['For a week ago.', 'It is red.', 'In the pharmacy.'], 'วิธีใช้ยา'],
+  ['A: I\'ve got a terrible headache.<br>B: ___', 'Why don\'t you take a rest?', ['Good for you.', 'That\'s great news.', 'I\'m glad to hear that.'], 'ให้คำแนะนำ'],
+  ['A: What do you want to be in the future?<br>B: ___', 'I want to be a doctor to help people.', ['I was a student.', 'I am fine.', 'In the future is good.'], 'อาชีพในอนาคต'],
+  ['A: Would you mind waiting for a moment?<br>B: ___', 'No, not at all.', ['Yes, I wait.', 'Never.', 'I mind it.'], 'Would you mind ตอบ No = ยินดี'],
+  ['A: I\'m afraid I can\'t come to your party.<br>B: ___', 'That\'s a shame. Maybe next time.', ['Great! See you there.', 'You\'re welcome.', 'Congratulations.'], 'ตอบการปฏิเสธคำเชิญ'],
+  ['A: How do you do?<br>B: ___', 'How do you do?', ['I\'m fine, and you?', 'I do my homework.', 'Very well done.'], 'ทักทายอย่างเป็นทางการ'],
+  ['A: Is it all right if I leave early today?<br>B: ___', 'Of course, as long as you finish your work.', ['No, it isn\'t right.', 'Yes, it is left.', 'Leave me alone.'], 'ขออนุญาต'],
+  ['A: Excuse me, how much is this stethoscope?<br>B: ___', 'It\'s 2,500 baht.', ['It\'s very much.', 'It\'s made of metal.', 'Many.'], 'ถามราคา'],
+  ['Interviewer: Why do you want to study medicine?<br>Peera: ___', 'Because I want to use science to care for patients.', ['Because medicine is in the hospital.', 'I study every day.', 'Yes, I want.'], 'สัมภาษณ์คณะแพทย์'],
+  ['Interviewer: What is your greatest weakness?<br>Candidate: ___', 'I sometimes focus too much on details, but I\'m learning to manage my time.', ['I have no weakness at all.', 'My weakness is weak.', 'I don\'t know you.'], 'ตอบคำถามสัมภาษณ์อย่างเหมาะสม'],
+  ['A: I can\'t decide which university to choose.<br>B: ___', 'Why not make a list of pros and cons?', ['Yes, you can.', 'Congratulations!', 'Same here, thanks.'], 'ให้คำแนะนำ'],
+  ['A: Watch out! The floor is wet.<br>B: ___', 'Thanks for warning me.', ['You\'re welcome.', 'Watch it too.', 'Good luck.'], 'ขอบคุณที่เตือน'],
+  ['A: Can you help me carry these boxes?<br>B: ___', 'Sure, I\'d be glad to.', ['No, I can\'t carry you.', 'Yes, they are boxes.', 'Help yourself.'], 'รับปากช่วยเหลือ'],
+  ['A: Help yourself to some fruit.<br>B: ___', 'Thanks. They look delicious.', ['Yes, I help myself.', 'You\'re welcome.', 'Sorry to hear that.'], 'Help yourself = เชิญตามสบาย'],
+  ['A: I\'m terribly sorry about your grandfather.<br>B: ___', 'Thank you for your kind words.', ['That\'s OK, never mind.', 'Congratulations.', 'Good for you.'], 'ตอบรับคำแสดงความเสียใจ'],
+  ['A: What\'s the matter with you?<br>B: ___', 'I think I\'ve caught a cold.', ['Nothing matters.', 'I\'m a matter.', 'It doesn\'t matter.'], 'What\'s the matter = เป็นอะไร'],
+  ['A: Let me pay for lunch.<br>B: ___', 'That\'s very kind of you.', ['Pay it yourself.', 'You\'re welcome.', 'I\'m sorry.'], 'ตอบรับน้ำใจ'],
+  ['A: Do you think it will rain?<br>B: ___', 'I hope not. I forgot my umbrella.', ['I hope so not.', 'Not I hope.', 'Yes, it rained.'], 'I hope not'],
+  ['Receptionist: Do you have an appointment?<br>Patient: ___', 'Yes, at 10 a.m. with Dr. Anan.', ['Yes, I appoint.', 'No, I am fine.', 'I have a headache yesterday.'], 'นัดแพทย์'],
+  ['A: Excuse me, where is the emergency room?<br>B: ___', 'It\'s on the ground floor, next to the lift.', ['It\'s an emergency.', 'Yes, it is.', 'Call 1669.'], 'ถามสถานที่ในโรงพยาบาล'],
+  ['A: Shall we take a break?<br>B: ___', 'Good idea. I\'m exhausted.', ['Yes, we shall break.', 'No, it is broken.', 'You\'re welcome.'], 'ตอบรับคำแนะนำ'],
+  ['A: I\'m going to take the IELTS test tomorrow.<br>B: ___', 'Good luck! I\'m sure you\'ll do well.', ['Congratulations on your test.', 'Sorry to hear that.', 'Well done!'], 'อวยพรก่อนสอบ'],
+  ['A: Sorry, I didn\'t catch your name.<br>B: ___', 'It\'s Peera. P-E-E-R-A.', ['You didn\'t catch it.', 'Never mind me.', 'I\'m fine.'], 'สะกดชื่อ'],
+];
+add('conv', 'Conversation (บทสนทนา)', 5, [
+  'ตอบรับคำขอบคุณ: You\'re welcome / My pleasure',
+  'Do you mind…? ตอบ Not at all = อนุญาต',
+  'So do I (บอกเล่า) / Neither do I (ปฏิเสธ)',
+  'สถานการณ์ในโรงพยาบาล: symptoms, appointment, prescription'
+], [fixedGen(C.map((c, i) => [`Complete the conversation.<br>${c[0]}`, c[1], c[2], c[3], undefined, undefined, WHY.C[i]]))], C.length, 'แนว TGAT / A-Level');
+
+const P = [
+  { t: 'Antibiotic Resistance', p: 'Antibiotics have saved millions of lives since penicillin was discovered by Alexander Fleming in 1928. However, the overuse and misuse of these drugs have led to the rise of antibiotic-resistant bacteria. When antibiotics are taken unnecessarily, for example to treat viral infections such as the common cold, susceptible bacteria are killed while resistant ones survive and multiply. The World Health Organization warns that without urgent action, common infections could once again become deadly. Experts recommend that patients complete their prescribed course and that doctors prescribe antibiotics only when truly needed.',
+    q: [['What is the main idea of the passage?', 'The misuse of antibiotics has caused resistant bacteria to spread.', ['Penicillin was discovered in 1928.', 'Viral infections can be cured by antibiotics.', 'The WHO produces antibiotics.']], ['According to the passage, antibiotics are NOT effective against ___.', 'the common cold', ['bacterial infections', 'resistant bacteria only', 'all diseases']], ['The word “susceptible” is closest in meaning to ___.', 'vulnerable', ['resistant', 'dangerous', 'invisible']], ['What do experts recommend?', 'Patients should finish the whole course of antibiotics.', ['Patients should stop medicine when they feel better.', 'Doctors should prescribe antibiotics for colds.', 'People should avoid all medicines.']], ['The tone of the passage is ___.', 'cautionary', ['humorous', 'nostalgic', 'indifferent']]] },
+  { t: 'Sleep and Memory', p: 'Scientists have long known that sleep is essential for health, but recent studies show it also plays a crucial role in learning. During deep sleep, the brain replays information acquired during the day and transfers it from short-term storage in the hippocampus to long-term storage in the cortex. Students who stay up all night cramming may therefore remember less than those who study moderately and sleep well. Researchers suggest that teenagers need eight to ten hours of sleep per night, yet many get fewer than seven.',
+    q: [['What is the passage mainly about?', 'How sleep helps the brain consolidate memories', ['Why teenagers like staying up late', 'The structure of the hippocampus', 'How to cram effectively']], ['According to the passage, where is long-term memory stored?', 'In the cortex', ['In the hippocampus', 'In the spinal cord', 'In the heart']], ['The word “cramming” most likely means ___.', 'studying intensively in a short time', ['sleeping deeply', 'eating quickly', 'forgetting information']], ['It can be inferred that a student preparing for an exam should ___.', 'study regularly and get enough sleep', ['stay up all night before the exam', 'sleep less than seven hours', 'avoid studying altogether']], ['How many hours of sleep do researchers suggest for teenagers?', 'Eight to ten hours', ['Fewer than seven hours', 'Five to six hours', 'Twelve hours']]] },
+  { t: 'Thai Herbal Medicine', p: 'Thailand has a rich tradition of herbal medicine. Plants such as Andrographis paniculata, known locally as fa talai jone, have been used for centuries to relieve sore throats and fevers. During the COVID-19 pandemic, interest in this herb increased dramatically, and some hospitals included it in treatment guidelines for mild cases. Nevertheless, scientists caution that herbal remedies must be tested in rigorous clinical trials, because "natural" does not always mean "safe". High doses may cause side effects, and herbs can interact with other drugs.',
+    q: [['What is the best title for the passage?', 'Thai Herbs: Promise and Caution', ['The History of COVID-19', 'How to Grow Fa Talai Jone', 'Why Natural Products Are Always Safe']], ['Fa talai jone has traditionally been used to ___.', 'relieve sore throats and fevers', ['treat broken bones', 'cure cancer', 'improve eyesight']], ['The word “rigorous” is closest in meaning to ___.', 'strict', ['quick', 'cheap', 'informal']], ['Why do scientists caution against herbal remedies?', 'They may cause side effects and interact with drugs.', ['They are too expensive.', 'They are illegal in Thailand.', 'They have never been used before.']], ['The phrase “natural does not always mean safe” suggests that ___.', 'herbal products can still be harmful', ['all herbs are poisonous', 'synthetic drugs are always better', 'herbs should never be studied']]] },
+  { t: 'The Human Microbiome', p: 'The human body contains trillions of microorganisms, most of which live in the gut. Together they are called the microbiome. Far from being harmful, many of these microbes help digest fibre, produce vitamins such as vitamin K, and train the immune system. A diet rich in vegetables and fermented foods supports a diverse microbiome, while frequent use of antibiotics can reduce its diversity. Some researchers even believe the microbiome may influence mood through the so-called gut–brain axis.',
+    q: [['The passage mainly discusses ___.', 'the roles of microorganisms living in the human body', ['how to kill harmful bacteria', 'the history of antibiotics', 'why vegetables are expensive']], ['Which of the following is a function of gut microbes mentioned in the passage?', 'Producing vitamin K', ['Pumping blood', 'Producing insulin', 'Storing memories']], ['What can reduce the diversity of the microbiome?', 'Frequent use of antibiotics', ['Eating vegetables', 'Eating fermented foods', 'Getting enough sleep']], ['The phrase “far from being harmful” implies that the microbes are ___.', 'mostly beneficial', ['extremely dangerous', 'completely useless', 'very rare']], ['The word “diverse” is closest in meaning to ___.', 'varied', ['similar', 'weak', 'tiny']]] },
+  { t: 'Becoming a Doctor in Thailand', p: 'In Thailand, most students who wish to study medicine apply through the Consortium of Thai Medical Schools, known as Kor Sor Por Tor. Applicants take a special aptitude test that measures intellectual ability, medical ethics, and the ability to connect ideas, together with A-Level tests in science, mathematics, English, Thai and social studies. Competition is intense: only a small fraction of applicants are admitted each year. Successful candidates spend six years in medical school, followed by internship, before they can specialise.',
+    q: [['What is the purpose of the passage?', 'To describe the path to becoming a doctor in Thailand', ['To criticise medical schools', 'To advertise a tutoring school', 'To compare Thai and American doctors']], ['Which of the following is NOT mentioned as part of the special aptitude test?', 'Physical fitness', ['Medical ethics', 'Intellectual ability', 'Connecting ideas']], ['The word “intense” is closest in meaning to ___.', 'fierce', ['easy', 'boring', 'quiet']], ['How long is medical school in Thailand according to the passage?', 'Six years', ['Four years', 'Five years', 'Eight years']], ['It can be inferred that admission to medical school is ___.', 'highly competitive', ['guaranteed for all applicants', 'based only on interviews', 'free of examinations']]] },
+  { t: 'Plastic in the Ocean', p: 'Every year, millions of tonnes of plastic enter the ocean. Large pieces break down into microplastics, particles smaller than five millimetres, which are eaten by plankton and fish. Through the food chain, these particles can eventually reach humans. Although the long-term health effects are still uncertain, scientists have found microplastics in human blood and placentas. Reducing single-use plastics and improving waste management are considered the most effective solutions.',
+    q: [['According to the passage, microplastics are particles ___.', 'smaller than five millimetres', ['larger than five centimetres', 'made only of glass', 'found only in rivers']], ['How can microplastics reach humans?', 'Through the food chain', ['Through sunlight', 'Through sound waves', 'Through vaccines']], ['The word “uncertain” is closest in meaning to ___.', 'not yet known', ['proven', 'harmless', 'obvious']], ['Which solution does the passage suggest?', 'Reducing single-use plastics', ['Eating more fish', 'Burning plastic in the ocean', 'Ignoring the problem']], ['The author’s attitude toward plastic pollution is best described as ___.', 'concerned', ['amused', 'indifferent', 'enthusiastic']]] },
+  { t: 'Artificial Intelligence in Medicine', p: 'Artificial intelligence (AI) is increasingly used in hospitals. Machine-learning programs can analyse X-rays and retinal scans, sometimes detecting diseases as accurately as experienced specialists. AI can also predict which patients are likely to deteriorate, allowing earlier treatment. However, critics point out that AI systems are only as good as the data used to train them; if the data are biased, the results may be unfair to certain groups. Most experts agree that AI should support, not replace, human doctors.',
+    q: [['What is the main idea of the passage?', 'AI is useful in medicine but has limitations.', ['AI will replace all doctors soon.', 'X-rays are no longer needed.', 'Hospitals should ban AI.']], ['According to the passage, AI can ___.', 'analyse medical images', ['perform surgery without humans', 'train doctors in ethics', 'produce new medicines automatically']], ['The word “deteriorate” is closest in meaning to ___.', 'become worse', ['recover', 'move away', 'pay more']], ['What problem with AI do critics mention?', 'Biased training data can lead to unfair results.', ['AI is too slow.', 'AI cannot read X-rays.', 'AI is cheaper than doctors.']], ['Most experts believe AI should ___ human doctors.', 'support', ['replace', 'compete with', 'ignore']]] },
+  { t: 'Exercise and the Heart', p: 'Regular aerobic exercise, such as brisk walking, swimming or cycling, strengthens the heart muscle. A stronger heart pumps more blood with each beat, so the resting heart rate of athletes is often lower than that of inactive people. Exercise also raises levels of HDL, the so-called "good" cholesterol, and helps control blood pressure and body weight. Health authorities recommend at least 150 minutes of moderate activity per week for adults and 60 minutes per day for adolescents.',
+    q: [['Why do athletes often have a lower resting heart rate?', 'Their hearts pump more blood with each beat.', ['They have smaller hearts.', 'They have more bad cholesterol.', 'They breathe less often.']], ['HDL is described in the passage as ___.', '"good" cholesterol', ['a type of exercise', 'a heart disease', 'a medicine']], ['How much activity is recommended for adolescents?', '60 minutes per day', ['150 minutes per day', '60 minutes per week', '10 minutes per day']], ['The word “brisk” is closest in meaning to ___.', 'quick and energetic', ['slow and relaxed', 'dangerous', 'expensive']], ['Which is NOT mentioned as a benefit of exercise?', 'Improving eyesight', ['Controlling blood pressure', 'Strengthening the heart', 'Controlling body weight']]] },
+  { t: 'Vaccines and Herd Immunity', p: 'Vaccines work by exposing the immune system to a harmless part or weakened form of a pathogen, prompting the body to produce antibodies and memory cells. If enough people in a community are vaccinated, the spread of disease is interrupted, protecting even those who cannot be vaccinated, such as newborns or people with weak immune systems. This is known as herd immunity. The proportion needed varies by disease; for highly contagious measles, about 95 percent of the population must be immune.',
+    q: [['How do vaccines protect the body?', 'By training the immune system to recognise a pathogen', ['By killing all bacteria in the body', 'By replacing white blood cells', 'By lowering body temperature']], ['Who benefits from herd immunity according to the passage?', 'People who cannot be vaccinated', ['Only vaccinated adults', 'Only doctors', 'Only animals']], ['The word “contagious” is closest in meaning to ___.', 'easily spread', ['rare', 'harmless', 'chronic']], ['For measles, about what percentage of the population must be immune?', '95 percent', ['50 percent', '70 percent', '100 percent']], ['The passage is most likely taken from ___.', 'a health education article', ['a novel', 'a restaurant menu', 'a travel brochure']]] },
+  { t: 'Stress in Teenagers', p: 'Preparing for university entrance exams can be stressful. A little stress can be motivating, but chronic stress raises levels of the hormone cortisol, which may impair sleep, memory and the immune system. Psychologists recommend breaking big goals into small daily tasks, exercising regularly, and talking to friends or family. Mindfulness practices, such as focusing on one\'s breathing for a few minutes, have also been shown to reduce anxiety.',
+    q: [['What is the passage mainly about?', 'The effects of stress and ways to manage it', ['How to pass an exam without studying', 'The chemistry of cortisol', 'Why teenagers should avoid friends']], ['According to the passage, chronic stress may ___.', 'impair memory', ['improve sleep', 'strengthen the immune system', 'reduce cortisol']], ['Which strategy is recommended by psychologists?', 'Breaking big goals into small daily tasks', ['Studying all night', 'Avoiding exercise', 'Keeping problems to yourself']], ['The word “impair” is closest in meaning to ___.', 'damage', ['repair', 'increase', 'measure']], ['The passage implies that some stress ___.', 'can be helpful', ['is always harmful', 'causes immediate illness', 'should be ignored']]] },
+];
+const RQ = []; P.forEach(ps => ps.q.forEach(([q, a, d]) => RQ.push([`<div class="pass"><b>${ps.t}</b><br>${ps.p}</div>${q}`, a, d, `อ่านจับใจความจากบทความ “${ps.t}”`])));
+add('reading', 'Reading Comprehension (การอ่าน)', 6, [
+  'อ่านคำถามก่อน แล้ว scan หา keyword',
+  'Main idea มักอยู่ประโยคแรกหรือสุดท้ายของย่อหน้า',
+  'คำศัพท์ในบริบท: ดูคำรอบข้าง (context clue)',
+  'Inference: สรุปจากข้อมูลที่ให้ ไม่ใช่ความรู้เดิม'
+], [fixedGen(RQ)], RQ.length, 'แนว A-Level / IELTS Reading');
+
+const ROOT = [['cardio-', 'heart'], ['nephro- / reno-', 'kidney'], ['hepato-', 'liver'], ['derm-', 'skin'], ['neuro-', 'nerve'], ['gastro-', 'stomach'], ['pulmo- / pneumo-', 'lung'], ['osteo-', 'bone'], ['hemo- / hemato-', 'blood'], ['-itis', 'inflammation'], ['-ectomy', 'surgical removal'], ['-ology', 'study of'], ['brady-', 'slow'], ['tachy-', 'fast'], ['hyper-', 'above normal'], ['hypo-', 'below normal'], ['-algia', 'pain'], ['ophthalmo-', 'eye'], ['oto-', 'ear'], ['-scopy', 'visual examination'], ['ped- / paed-', 'child'], ['geri-', 'old age'], ['onco-', 'tumour / cancer'], ['-emia', 'condition of the blood'], ['myo-', 'muscle']];
+const TERM = [['tachycardia', 'abnormally fast heart rate'], ['hepatitis', 'inflammation of the liver'], ['nephrectomy', 'surgical removal of a kidney'], ['dermatology', 'the study of skin diseases'], ['hypoglycemia', 'low blood sugar'], ['bradycardia', 'abnormally slow heart rate'], ['osteoporosis', 'loss of bone density'], ['gastroscopy', 'visual examination of the stomach'], ['neuralgia', 'nerve pain'], ['pediatrician', 'a doctor who treats children'], ['oncologist', 'a cancer specialist'], ['anemia', 'lack of red blood cells or hemoglobin'], ['hypertension', 'high blood pressure'], ['myalgia', 'muscle pain'], ['otitis', 'inflammation of the ear']];
+add('med', 'Medical & Academic English (ศัพท์แพทย์และวิชาการ)', 6, [
+  'รากศัพท์: cardio = heart, hepato = liver, nephro = kidney',
+  'ปัจจัย: -itis อักเสบ, -ectomy ผ่าตัดออก, -algia ปวด',
+  'อุปสรรค: hyper > ปกติ, hypo < ปกติ, tachy เร็ว, brady ช้า',
+  'ใช้กับ BMAT/IELTS และการอ่านบทความวิทยาศาสตร์'
+], [pairGen(ROOT, (k) => `In medical terminology, “<b>${k}</b>” means ___.`, { reverse: true, rtpl: (v) => `Which word part means “<b>${v}</b>”?` }), pairGen(TERM, (k) => `The medical term “<b>${k}</b>” means ___.`, { reverse: true, rtpl: (v) => `Which term means “<b>${v}</b>”?` })], 300 - 100 - G.length - C.length - RQ.length, 'แนว BMAT / IELTS');
+
+module.exports = { key: 'eng', name: 'ภาษาอังกฤษ', topics: T };
