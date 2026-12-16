@@ -387,10 +387,10 @@ let SYNC = {state:'local', ref:null, busy:false, dirty:false, timer:null, first:
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} queueSync(); queueReport(); }
 /* latest weekly report for the automatic LINE job (shared doc reports/latest) */
 let REPDOC = null, REPT = null, REPLAST = '';
-function queueReport(){ if(!REPDOC || !DB) return; clearTimeout(REPT); REPT = setTimeout(() => { try{ const text = reportText(7), daily = dayReport(today()); const key = text + daily; if(key === REPLAST) return; REPLAST = key; REPDOC.set({text, daily: dayReport(today()), date: today(), at: new Date().toISOString(), parent: S.parent || ''}).catch(() => { REPLAST = ''; }); }catch(e){} }, 8000); }
+function queueReport(){ if(!REPDOC || !DB || (SYNC.ref && SYNC.first)) return; clearTimeout(REPT); REPT = setTimeout(() => { try{ const text = reportText(7), daily = dayReport(today()); const key = text + daily; if(key === REPLAST) return; REPLAST = key; REPDOC.set({text, daily: dayReport(today()), date: today(), at: new Date().toISOString(), parent: S.parent || ''}).catch(() => { REPLAST = ''; }); }catch(e){} }, 8000); }
 function queueSync(){ if(!SYNC.ref) return; SYNC.dirty = true; clearTimeout(SYNC.timer); SYNC.timer = setTimeout(pushSync, 1200); }
 async function pushSync(){
-  if(!SYNC.ref || SYNC.busy || !SYNC.dirty) return;
+  if(!SYNC.ref || SYNC.first || SYNC.busy || !SYNC.dirty) return; // never push before the cloud copy has been merged in
   SYNC.busy = true; SYNC.dirty = false;
   const body = JSON.parse(JSON.stringify(S)); SYNC.last = JSON.stringify(body); setSync('saving');
   try{ await SYNC.ref.set(body); setSync('ok'); }catch(e){ setSync(e && e.code==='invalid_argument' ? 'local' : 'err'); }
@@ -433,7 +433,7 @@ async function initSync(){
         if(remote) S = merge(S, remote);
         try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
         if(!remote || JSON.stringify(S) !== JSON.stringify(norm(remote))){ SYNC.dirty = true; pushSync(); } else setSync('ok');
-        refresh(); return;
+        queueReport(); refresh(); return;
       }
       if(snap.metadata.fromCache || !snap.exists) return;
       const txt = JSON.stringify(snap.data()); if(txt === SYNC.last) return;
