@@ -320,7 +320,7 @@ body{padding-left:236px}
 .hb{grid-template-columns:180px minmax(0,1fr) 60px}
 }
 @media(max-width:380px){.subjgrid{gap:8px}.sj{padding:12px}.hb{grid-template-columns:72px minmax(0,1fr) 44px}}
-.ytl{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line,#e5e2f0);border-radius:12px;margin-top:8px;color:inherit;text-decoration:none;font-size:14px}.ytl:hover{border-color:#e62117}.ytp{flex:none;width:30px;height:22px;border-radius:6px;background:#e62117;color:#fff;display:grid;place-items:center;font-size:12px}.yts .ytp{background:var(--pu,#5b3fd6)}
+.ytl{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line,#e5e2f0);border-radius:12px;margin-top:8px;color:inherit;text-decoration:none;font-size:14px}.ytl:hover{border-color:#e62117}.ytp{flex:none;width:30px;height:22px;border-radius:6px;background:#e62117;color:#fff;display:grid;place-items:center;font-size:12px}.yts .ytp{background:var(--pu,#5b3fd6)}button.ytl{width:100%;background:none;font:inherit;text-align:left;cursor:pointer}.ytl.on{border-color:#e62117}.ytbox{margin-top:8px}.ytfr{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.ytfr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.ytx{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-top:6px}.ytx a,.ytx button{color:var(--pu,#5b3fd6);background:none;border:0;font:inherit;padding:4px 0;cursor:pointer;text-decoration:none}
 .btn.line{background:#06C755;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}.btn.line:hover{background:#05b04b}
 .rp-msg{white-space:pre-wrap;font-size:14px;line-height:1.6;background:#e9f9ef;border:1px solid #bfe9cf;border-radius:16px 16px 16px 4px;padding:12px 14px;color:#173b25}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rp-msg{background:#12301f;border-color:#1e4d32;color:#d8f5e3}}
@@ -415,7 +415,7 @@ function merge(a, b){
   r.port = r.port || {star:{}, applied:{}}; const ap = a.port || {}; ['star','applied'].forEach(k => { r.port[k] = r.port[k] || {}; for(const [id,v] of Object.entries(ap[k]||{})) if(v && !(id in r.port[k])) r.port[k][id] = v; });
   return r;
 }
-function refresh(){ if(!DB || view.tab==='quiz') return; const y = window.scrollY; render(); window.scrollTo(0,y); }
+function refresh(){ if(!DB || view.tab==='quiz' || (YTPLAY && view.tab==='lesson')) return; const y = window.scrollY; render(); window.scrollTo(0,y); }
 async function initSync(){
   try{
     if(!window.claude || !window.claude.use) return;
@@ -457,7 +457,7 @@ function toast(t){ const el = document.createElement('div'); el.className='toast
 function renderTabs(){
   document.getElementById('tabs').innerHTML = '<div class="brand">พีร์พิชิตหมอ<small>เตรียมสอบหมอ ม.4–6</small></div>' + TABS.map(([k,l]) => `<button data-tab="${k}" class="${view.tab===k?'on':''}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}</button>`).join('');
 }
-function go(tab, extra){ if(tab!=='clip' && CLIP && CLIP.playing) clipStop(); view = Object.assign({tab}, extra||{}); if(tab!=='quiz') quiz && quiz.timer && clearInterval(quiz.timer); render(); window.scrollTo(0,0); }
+function go(tab, extra){ YTPLAY = null; if(tab!=='clip' && CLIP && CLIP.playing) clipStop(); view = Object.assign({tab}, extra||{}); if(tab!=='quiz') quiz && quiz.timer && clearInterval(quiz.timer); render(); window.scrollTo(0,0); }
 
 function render(){
   const app = document.getElementById('app');
@@ -696,14 +696,16 @@ function DailyCard(){
     <button class="btn gh w" data-reroll="1" style="margin-top:4px;min-height:42px">สุ่มวิชาใหม่</button>
   </div>`;
 }
+let YTPLAY = null;
+const ytEmbed = id => 'https://www.youtube-nocookie.com/embed/' + (id.startsWith('PL') ? 'videoseries?list=' + id + '&' : encodeURIComponent(id) + '?') + 'rel=0&playsinline=1&autoplay=1&modestbranding=1';
 function YTHTML(s, tp, c){
   const list = (window.YT && YT[s+'/'+tp.id]) || [];
   const url = id => id.startsWith('PL') ? 'https://www.youtube.com/playlist?list='+id : 'https://www.youtube.com/watch?v='+id;
   const q = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(tp.name.replace(/\(.*?\)/g,'') + ' ' + (s==='tpat'||s==='tgat' ? c.full : c.full + ' สรุป'));
   return `<div class="card" style="margin-top:12px"><h3>คลิปสอนใน YouTube</h3>
-    ${list.map(([t,id]) => `<a class="ytl" href="${url(id)}" target="_blank" rel="noopener"><span class="ytp">▶</span><span>${esc(/^คลิปสอน #/.test(t) ? 'คลิปสอนเรื่อง'+tp.name.replace(/\s*\(.*?\)/g,'')+' · คลิปที่ '+t.slice(9) : t)}${id.startsWith('PL')?' <small>(เพลย์ลิสต์)</small>':''}</span></a>`).join('')}
+    ${list.map(([t,id]) => { const on = YTPLAY === id; return `<button class="ytl${on?' on':''}" data-yt="${esc(id)}"><span class="ytp">${on?'■':'▶'}</span><span>${esc(/^คลิปสอน #/.test(t) ? 'คลิปสอนเรื่อง'+tp.name.replace(/\s*\(.*?\)/g,'')+' · คลิปที่ '+t.slice(9) : t)}${id.startsWith('PL')?' <small>(เพลย์ลิสต์)</small>':''}</span></button>${on ? `<div class="ytbox"><div class="ytfr"><iframe src="${ytEmbed(id)}" title="คลิปสอน YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><div class="ytx"><a class="ytl-ext" href="${url(id)}" target="_blank" rel="noopener">เล่นไม่ได้? เปิดใน YouTube ↗</a><button data-yt="${esc(id)}">ปิดคลิป</button></div></div>` : ''}`; }).join('')}
     <a class="ytl yts" href="${q}" target="_blank" rel="noopener"><span class="ytp"><svg width="13" height="13" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="#fff" stroke-width="3"/><path d="M15 15l6 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span><span>ค้นหาคลิปเรื่องนี้เพิ่มใน YouTube</span></a>
-    <p class="note" style="margin:8px 0 0">เปิดในแอป YouTube/แท็บใหม่ · เป็นคลิปของช่องภายนอก แนะนำดูคลิปสั้นในแอปก่อน แล้วค่อยดูคลิปเต็มเสริม</p></div>`;
+    <p class="note" style="margin:8px 0 0">กด ▶ เพื่อดูในแอปได้เลย เวลาที่ดูนับรวมใน 5 นาทีทบทวน · เป็นคลิปของช่องภายนอก บางคลิปเจ้าของไม่อนุญาตให้เล่นนอก YouTube ให้กด "เปิดใน YouTube"</p></div>`;
 }
 function Lesson(){
   const s = view.s, tp = META[s].topics.find(x=>x.id===view.t), L = tp.L || {s:tp.note, m:[], f:[]}, c = SUBJ[s], st = subjStats(s, tp.id);
@@ -870,7 +872,11 @@ document.addEventListener('visibilitychange', () => {
   if(YTAWAY){ const sec = Math.min(900, Math.round((Date.now() - YTAWAY.at)/1000)); if(sec > 5){ addStudy(YTAWAY.k, sec); YTAWAY.vid && (S.vid = S.vid||{}, (S.vid[today()] = S.vid[today()]||{})[YTAWAY.k] = 1); save(); refresh(); } YTAWAY = null; }
 });
 document.addEventListener('click', e => {
-  const a = e.target.closest && e.target.closest('a.ytl'); if(a && view.tab==='lesson'){ YTAWAY = {k: view.s+'/'+view.t, at: Date.now(), vid: !a.classList.contains('yts')}; }
+  const a = e.target.closest && e.target.closest('a.ytl, a.ytl-ext'); if(a && view.tab==='lesson'){ YTAWAY = {k: view.s+'/'+view.t, at: Date.now(), vid: !a.classList.contains('yts')}; }
+  const yb = e.target.closest && e.target.closest('button[data-yt]');
+  if(yb && view.tab==='lesson'){ e.stopPropagation(); const id = yb.dataset.yt; YTPLAY = YTPLAY === id ? null : id;
+    if(YTPLAY){ const k = view.s+'/'+view.t; S.vid = S.vid||{}; (S.vid[today()] = S.vid[today()]||{})[k] = 1; try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(_){} queueSync(); }
+    const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   const l = e.target.closest && e.target.closest('a[data-linesent]'); if(l){ S.sent = S.sent || {}; S.sent[l.dataset.linesent] = Date.now(); save(); setTimeout(refresh, 400); }
 }, true);
 
