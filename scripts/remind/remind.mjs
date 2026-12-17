@@ -5,8 +5,14 @@ import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 
-const sa = JSON.parse(process.env.FIREBASE_SA || 'null');
+// Never echo the secret: Actions logs of a public repo are public.
+let sa = null;
+try { sa = JSON.parse(process.env.FIREBASE_SA || 'null'); } catch { sa = 'bad'; }
 if (!sa) { console.log('FIREBASE_SA secret is not set; nothing to do.'); process.exit(0); }
+if (sa === 'bad' || !sa.private_key || !sa.client_email) {
+  console.log('FIREBASE_SA is not a service-account key file. Paste the whole downloaded .json file (it starts with {"type": "service_account" ...).');
+  process.exit(1);
+}
 initializeApp({ credential: cert(sa) });
 const db = getFirestore(), fcm = getMessaging();
 const MODE = process.env.MODE || 'hourly', TEST_CODE = (process.env.TEST_CODE || '').trim().toUpperCase();
