@@ -13,4 +13,4 @@ window.FB_CONFIG = {
 window.FB_CODE_PREFIX = "PEER";
 /* Web Push key pair (Firebase console > Project settings > Cloud Messaging > Web Push certificates).
    Public key only; leave empty to hide the reminder card. */
-window.FB_VAPID = "";
+window.FB_VAPID = "BPhZPRrVRwyWMvo3Cz_24DIj7vkqvGzWQbB38N0-SvRlY29Upl2S2h7qvHOyrxvolMtcfxL5aD1Yag59Oc0P7RQ";
