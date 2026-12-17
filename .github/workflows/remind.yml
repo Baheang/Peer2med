@@ -1,0 +1,30 @@
+name: Study reminder
+on:
+  schedule:
+    - cron: '7 * * * *'   # every hour; the script picks devices whose reminder hour (Thai time) is now
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'hourly = normal run, test = send a test notification to every device now'
+        default: test
+        type: choice
+        options: [test, hourly]
+      code:
+        description: 'test mode only: family code to send to (empty = all)'
+        required: false
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --no-audit --no-fund
+        working-directory: scripts/remind
+      - run: node remind.mjs
+        working-directory: scripts/remind
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          MODE: ${{ github.event.inputs.mode || 'hourly' }}
+          TEST_CODE: ${{ github.event.inputs.code }}

@@ -819,6 +819,30 @@ function FamilyCard(){
     <input id="famin" placeholder="หรือใส่รหัส เช่น ${(window.FBSHIM&&FBSHIM.prefix)||'PHUM'}-AB12C-DE34F" autocomplete="off" style="display:block;width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:inherit;font-size:16px;text-transform:uppercase">
     <button class="btn gh w" style="margin-top:8px" data-famjoin="1">ใช้รหัสนี้</button></div>`;
 }
+/* ---------- STUDY REMINDER (push notification when nothing studied today) ---------- */
+let PUSHBUSY = false;
+const PUSH_HOURS = [17, 18, 19, 20, 21];
+function PushCard(){
+  const F = window.FBSHIM, P = F && F.push; if(!P || !P.configured) return '';
+  const head = '<div class="card" style="margin-top:14px" id="pushcard"><h3>🔔 แจ้งเตือนเข้าเรียน</h3>';
+  if(!F.code) return head + '<p class="note" style="margin:0">สร้างหรือใส่รหัสครอบครัวด้านบนก่อน แล้วจะเปิดแจ้งเตือนได้</p></div>';
+  if(P.ios && !P.standalone) return head + '<p class="note" style="margin:0">บน iPhone/iPad ต้องเพิ่มแอปลงหน้าจอโฮมก่อน: เปิดหน้านี้ใน Safari → กดปุ่มแชร์ <b>⬆︎</b> → <b>เพิ่มไปยังหน้าจอโฮม</b> แล้วเปิดแอปจากไอคอน "พีร์พิชิตหมอ" และกลับมาที่หน้านี้ (ต้องใช้ iOS 16.4 ขึ้นไป)</p></div>';
+  if(!P.supported()) return head + '<p class="note" style="margin:0">เบราว์เซอร์นี้ยังไม่รองรับการแจ้งเตือน ลองใช้ Chrome บน Android หรือคอม</p></div>';
+  if(typeof Notification !== 'undefined' && Notification.permission === 'denied') return head + '<p class="note" style="margin:0">เครื่องนี้ปิดการแจ้งเตือนของเว็บนี้ไว้ เปิดได้ที่การตั้งค่าเบราว์เซอร์ → การแจ้งเตือน → baheang.github.io แล้วกลับมากดเปิดอีกครั้ง</p></div>';
+  const pref = P.pref(), h = pref ? pref.hour : 19;
+  const opts = PUSH_HOURS.map(x => `<option value="${x}" ${x===h?'selected':''}>${x}:00 น.</option>`).join('');
+  return head + `<p class="note" style="margin:0 0 10px">${pref ? `เปิดอยู่ในเครื่องนี้ · ถ้าถึง <b>${h}:00 น.</b> แล้ววันนั้นยังไม่ได้เข้าเรียน จะเด้งเตือนว่า "วันนี้คุณยังไม่ได้เข้าเรียน โปรดเข้าเรียนตอนนี้" แม้ปิดแอปอยู่` : 'ให้เครื่องนี้เด้งเตือนนอกแอป ถ้าถึงเวลาที่ตั้งแล้ววันนั้นยังไม่ได้เข้าเรียน (เปิดได้หลายเครื่อง รวมเครื่องผู้ปกครอง)'}</p>
+    <label class="note" style="display:flex;align-items:center;gap:8px;margin:0 0 10px">เวลาเตือน <select id="pushhr" style="flex:1;border:1.5px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:inherit;font-size:16px">${opts}</select></label>
+    <button class="btn ${pref?'gh':'or'} w" data-pushon="1" ${PUSHBUSY?'disabled':''}>${PUSHBUSY ? 'กำลังเปิด…' : pref ? 'บันทึกเวลาเตือน' : 'เปิดแจ้งเตือนในเครื่องนี้'}</button>
+    ${pref ? '<button class="btn gh w" style="margin-top:8px" data-pushoff="1">ปิดแจ้งเตือนในเครื่องนี้</button>' : ''}</div>`;
+}
+async function pushOn(){
+  const P = window.FBSHIM.push, hr = +((document.getElementById('pushhr')||{}).value || 19);
+  PUSHBUSY = true; render();
+  try{ await P.enable(hr); toast('เปิดแจ้งเตือนแล้ว เตือนเวลา ' + hr + ':00 น.'); }
+  catch(e){ const m = String(e && e.message || e); toast(m==='denied' ? 'ไม่ได้อนุญาตการแจ้งเตือน' : m==='nocode' ? 'ใส่รหัสครอบครัวก่อน' : 'เปิดแจ้งเตือนไม่สำเร็จ ลองใหม่อีกครั้ง'); console.error(e); }
+  PUSHBUSY = false; render();
+}
 /* ---------- STUDY GATE (study >= 5 min before practice) ---------- */
 const STUDY_SECS = 300;
 let GATEWARN = '', STUDYDIRTY = 0, YTAWAY = null;
@@ -1269,6 +1293,7 @@ function Stats(){
     <div class="row" style="gap:10px;margin-top:14px"><button class="btn gh grow" data-quick="marked" ${marks.length?'':'disabled'}>★ ข้อที่บันทึก (${marks.length})</button><button class="btn gh grow" data-quick="wrong">ทบทวนข้อผิด</button></div>
     <button class="btn line w" style="margin-top:14px" data-go="report">${LINEICON} รายงานผลการเรียนรายวันถึงผู้ปกครองทาง LINE</button>
     ${FamilyCard()}
+    ${PushCard()}
     <h2>ตั้งค่า</h2>
     <div class="card">
       <label class="tn" for="exam">วันสอบเป้าหมาย (นับถอยหลังที่หน้าหลัก)</label>
@@ -1299,6 +1324,8 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if(d.tab){ if(d.tab==='practice'){ setup.topics=null; } go(d.tab); return; }
   if(d.go){ go(d.go); return; }
+  if(d.pushon && window.FBSHIM){ if(!PUSHBUSY) pushOn(); return; }
+  if(d.pushoff && window.FBSHIM){ FBSHIM.push.disable().then(() => { toast('ปิดแจ้งเตือนแล้ว'); render(); }); return; }
   if(d.famnew && window.FBSHIM){ FBSHIM.setCode(FBSHIM.newCode()); return; }
   if(d.famjoin && window.FBSHIM){ const v = (document.getElementById('famin')||{}).value || ''; if(!FBSHIM.setCode(v)) toast('รหัสไม่ถูกต้อง'); return; }
   if(d.famoff && window.FBSHIM){ if(confirm('เลิกซิงก์ในเครื่องนี้? ความคืบหน้ายังอยู่ในเครื่องนี้และในคลาวด์')) FBSHIM.clear(); return; }

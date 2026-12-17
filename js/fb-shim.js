@@ -18,11 +18,12 @@
   var FB_VER = '10.14.1';
   function loadJS(src){ return new Promise(function(ok, no){ var el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = function(){ no(new Error('load ' + src)); }; document.head.appendChild(el); }); }
   var ready = null;
+  var fbu = function(n){ return 'https://cdn.jsdelivr.net/npm/firebase@' + FB_VER + '/firebase-' + n + '-compat.js'; };
   function init(){
     if (!code || !hasFB) return Promise.reject(new Error('no family code'));
     if (ready) return ready;
     ready = (async function(){
-      var u = function(n){ return 'https://cdn.jsdelivr.net/npm/firebase@' + FB_VER + '/firebase-' + n + '-compat.js'; };
+      var u = fbu;
       if (!window.firebase) await loadJS(u('app'));
       if (!firebase.auth) await loadJS(u('auth'));
       if (!firebase.firestore) await loadJS(u('firestore'));
@@ -78,6 +79,38 @@
       doc: function(id){ return fdoc(name + '/' + (id || rid())); }
     };
   }
+  // ---- study reminders (Web Push via FCM; sent by .github/workflows/remind.yml) ----
+  var PUSH_KEY = 'peer-med-push';
+  var pushPref = null; try { pushPref = JSON.parse(localStorage.getItem(PUSH_KEY) || 'null'); } catch (e) {}
+  if (pushPref && pushPref.code !== code) pushPref = null;
+  async function sha(t){ var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).slice(0, 10).map(function(x){ return x.toString(16).padStart(2, '0'); }).join(''); }
+  async function messaging(){ await init(); if (!firebase.messaging) await loadJS(fbu('messaging')); return firebase.messaging(); }
+  window.FBSHIM.push = {
+    configured: !!(window.FB_VAPID && hasFB),
+    supported: function(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; },
+    ios: /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+    standalone: (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true,
+    pref: function(){ return pushPref && (typeof Notification === 'undefined' || Notification.permission === 'granted') ? pushPref : null; },
+    enable: async function(hour){
+      if (!code) throw new Error('nocode');
+      var perm = await Notification.requestPermission(); if (perm !== 'granted') throw new Error('denied');
+      var reg = await navigator.serviceWorker.register('firebase-messaging-sw.js');
+      await navigator.serviceWorker.ready;
+      var m = await messaging();
+      var token = await m.getToken({ vapidKey: window.FB_VAPID, serviceWorkerRegistration: reg });
+      if (!token) throw new Error('notoken');
+      var id = 'push__' + await sha(token), col = await init();
+      await col.doc(id).set({ j: JSON.stringify({ token: token, hour: hour, ua: navigator.userAgent.slice(0, 160), at: Date.now() }), at: Date.now() });
+      pushPref = { hour: hour, id: id, code: code }; try { localStorage.setItem(PUSH_KEY, JSON.stringify(pushPref)); } catch (e) {}
+      return pushPref;
+    },
+    disable: async function(){
+      var p = pushPref; pushPref = null; try { localStorage.removeItem(PUSH_KEY); } catch (e) {}
+      if (!p) return;
+      try { var col = await init(); await col.doc(p.id).delete(); } catch (e) {}
+      try { var m = await messaging(); await m.deleteToken(); } catch (e) {}
+    }
+  };
   var db = {
     doc: function(path){
       if (path === 'meta/sync') return { onSnapshot: function(cb){ loadStatic().then(function(j){ cb({ exists: !!j.meta, data: function(){ return j.meta; } }); }); return function(){}; } };

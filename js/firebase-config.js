@@ -11,3 +11,6 @@ window.FB_CONFIG = {
 };
 /* Family codes look like <prefix>-XXXXX-XXXXX and must match firestore.rules. */
 window.FB_CODE_PREFIX = "PEER";
+/* Web Push key pair (Firebase console > Project settings > Cloud Messaging > Web Push certificates).
+   Public key only; leave empty to hide the reminder card. */
+window.FB_VAPID = "";

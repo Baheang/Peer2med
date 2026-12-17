@@ -43,3 +43,16 @@
 7. ใน `js/firebase-config.js` ให้แทน `FB_CONFIG` ด้วยค่าใหม่ และเปลี่ยน `FB_CODE_PREFIX` เป็น `"PEER"`
 
 หลังเปลี่ยนแล้ว ทุกเครื่องต้องสร้างรหัสครอบครัวใหม่ (รูปแบบ `PEER-XXXXX-XXXXX`) เพราะรหัส PHUM เดิมอยู่ในโปรเจกต์ของน้องภูมิ
+
+## แจ้งเตือนเข้าเรียน (Web Push)
+
+ถ้าถึงเวลาที่ตั้งไว้ (17–21 น.) แล้ววันนั้นยังไม่ได้เข้าเรียน เครื่องที่เปิดแจ้งเตือนไว้จะเด้งข้อความ "วันนี้คุณยังไม่ได้เข้าเรียน โปรดเข้าเรียนตอนนี้" แม้ปิดแอปอยู่
+ระบบส่งคือ `.github/workflows/remind.yml` ซึ่งรันทุกชั่วโมงบน GitHub Actions (ฟรีสำหรับ repo สาธารณะ) โดยใช้สคริปต์ `scripts/remind/remind.mjs`
+
+ตั้งค่าครั้งเดียว:
+1. Firebase console → Project settings → **Cloud Messaging** → Web configuration → **Generate key pair** แล้วนำ Key pair (public key) ไปใส่ `window.FB_VAPID` ใน `js/firebase-config.js`
+2. Project settings → **Service accounts** → **Generate new private key** (ได้ไฟล์ JSON ซึ่งเป็นความลับ ห้าม commit)
+3. GitHub repo → Settings → Secrets and variables → Actions → **New repository secret** ชื่อ `FIREBASE_SA` แล้ววางเนื้อหาไฟล์ JSON ทั้งไฟล์
+4. ทดสอบ: แท็บ Actions → Study reminder → Run workflow (mode = test)
+
+iPhone/iPad ต้องใช้ iOS 16.4 ขึ้นไป และต้อง "เพิ่มไปยังหน้าจอโฮม" แล้วเปิดแอปจากไอคอนก่อนจึงเปิดแจ้งเตือนได้
