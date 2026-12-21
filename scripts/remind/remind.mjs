@@ -36,7 +36,8 @@ for (const fam of fams) {
     const s = parse(d); if (!s.token) continue;
     const logRef = db.collection('pushlog').doc(code + '__' + d.id);
     if (MODE !== 'test') {
-      if (s.hour !== hour || studied(p)) { skipped++; continue; }
+      // GitHub may delay or drop scheduled runs, so remind on any run from the chosen hour until 23:59.
+      if (hour < s.hour || studied(p)) { skipped++; continue; }
       const log = await logRef.get();
       if (log.exists && log.get('d') === today) { skipped++; continue; }
     }
