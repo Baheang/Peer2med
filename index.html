@@ -326,7 +326,7 @@ body{padding-left:236px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .rp-msg{background:#12301f;border-color:#1e4d32;color:#d8f5e3}}
 :root[data-theme="dark"] .rp-msg{background:#12301f;border-color:#1e4d32;color:#d8f5e3}
 .rp-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.rp-kpi div{background:var(--bg2,rgba(127,127,127,.08));border-radius:12px;padding:10px 6px;text-align:center}.rp-kpi b{display:block;font-size:20px}.rp-kpi small{font-size:11px;color:var(--mute)}
-.rp-nudge{display:flex;gap:10px;align-items:center;border:1.5px solid #06C755;border-radius:16px;padding:12px 14px;margin-top:12px}
+.rp-nudge{display:flex;gap:10px;align-items:center;border:1.5px solid #06C755;border-radius:16px;padding:12px 14px;margin-top:12px}.rp-nudge.sent{border-color:var(--line)}.rp-open{background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;min-width:0}
 .sgate{display:grid;gap:4px;margin-top:14px;padding:12px 14px;border-radius:16px;border:2px solid #b9a8f0;background:light-dark(#f3efff,#221c3d);font-size:14.5px}.sgate b{font-size:15.5px}
 .sgate.warn{border-color:#ff9f1c;background:light-dark(#fff4e0,#3a2a12);animation:sgshake .5s}.sgate.ok{border-color:#22c55e;background:light-dark(#eafbef,#14301f)}
 .sgbar{height:10px;border-radius:9px;background:light-dark(#e2dafb,#2f2850);overflow:hidden;margin:4px 0}.sgbar i{display:block;height:100%;background:linear-gradient(90deg,#7c5cff,#22c55e);transition:width .8s}
@@ -948,10 +948,11 @@ function LineBtn(d, big){
   return `<a class="btn line w" style="margin-top:14px;${big?'min-height:56px;font-size:17px':''}" href="https://line.me/R/share?text=${encodeURIComponent(dayLineText(d))}" target="_blank" rel="noopener" data-linesent="${d}">${LINEICON} ${sent ? 'ส่งรายงานวันนี้ทางไลน์อีกครั้ง' : 'ส่งรายงานวันนี้ให้ผู้ปกครองทางไลน์'}</a>${sent ? `<p class="sentnote">📤 กดส่งไลน์แล้วเมื่อ ${new Date(sent).toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit'})} น.</p>` : ''}`;
 }
 function ReportNudge(){
-  const t = today(), L = (S.slog||[]).filter(l => l.d === t);
-  if(!L.length || (S.sent||{})[t]) return '';
+  const t = today(), L = (S.slog||[]).filter(l => l.d === t), sent = (S.sent||{})[t];
   const n = L.reduce((a,l)=>a+l.n,0), ok = L.reduce((a,l)=>a+l.ok,0);
-  return `<div class="rp-nudge"><svg width="34" height="34" viewBox="0 0 24 24" style="flex:none;background:#06C755;border-radius:9px;padding:5px">${LINEICON.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><div class="grow"><div class="tn">ส่งรายงานวันนี้ให้ผู้ปกครอง</div><div class="tm">วันนี้ฝึก ${L.length} เคส · ${n} ข้อ · ถูก ${Math.round(ok*100/n)}%</div></div><button class="btn line" data-go="report" style="padding:8px 14px;min-height:42px">ดู/ส่ง</button></div>`;
+  const tn = sent ? 'ส่งรายงานวันนี้แล้ว ✓' : L.length ? 'ส่งรายงานวันนี้ให้ผู้ปกครอง' : 'รายงานถึงผู้ปกครองทาง LINE';
+  const tm = L.length ? `วันนี้ฝึก ${L.length} เคส · ${n} ข้อ · ถูก ${n ? Math.round(ok*100/n) : 0}%` : 'วันนี้ยังไม่ได้ทำแบบฝึกหัด · กดดูรายงานได้';
+  return `<div class="rp-nudge${sent?' sent':''}"><svg width="34" height="34" viewBox="0 0 24 24" style="flex:none;background:#06C755;border-radius:9px;padding:5px">${LINEICON.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><button class="grow rp-open" data-go="report"><div class="tn">${tn}</div><div class="tm">${tm}</div></button><a class="btn line" href="https://line.me/R/share?text=${encodeURIComponent(dayLineText(t))}" target="_blank" rel="noopener" data-linesent="${t}" style="padding:8px 14px;min-height:42px;white-space:nowrap">${sent ? 'ส่งอีกครั้ง' : 'ส่ง LINE'}</a></div>`;
 }
 function ReportDay(){
   const d = today(), L = (S.slog||[]).filter(l => l.d === d), txt = dayLineText(d), st = studyMap(d);
