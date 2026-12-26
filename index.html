@@ -447,8 +447,8 @@ async function initSync(){
 const today = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const level = xp => { let lv = 1, need = 100, acc = 0; while(xp >= acc + need){ acc += need; lv++; need = 100 + (lv-1)*50; } return {lv, into: xp-acc, need}; };
 
-function subjStats(s, t){
-  const qs = DB.questions.filter(q => q.s===s && (!t || q.t===t));
+function subjStats(s, t, d){
+  const qs = DB.questions.filter(q => q.s===s && (!t || q.t===t) && (!d || q.d===d));
   let done=0, ok=0; qs.forEach(q => { const a = S.ans[q.id]; if(a){ done++; if(a.c) ok++; } });
   return {total:qs.length, done, ok, acc: done ? Math.round(ok*100/done) : 0, pct: qs.length ? Math.round(done*100/qs.length) : 0};
 }
@@ -674,24 +674,41 @@ function Learn(){
 /* ---------- DAILY LESSON ---------- */
 const DAILY_POOL = ['bio','chem','physics','math','eng','tpat'];
 function seeded(str){ let h = 2166136261; for(const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h = Math.imul(h ^ (h>>>15), 2246822507); h = Math.imul(h ^ (h>>>13), 3266489909); h ^= h>>>16; return (h>>>0)/4294967296; }; }
+/* daily level: 'basic' = พื้นฐาน (d=1) first, then 'alevel' = แนว A-Level (d=2) */
+const DLV = {basic:{d:1, name:'พื้นฐาน'}, alevel:{d:2, name:'A-Level'}};
+const dlv = () => DLV[S.dlv] ? S.dlv : 'basic';
+const lvTopics = (x, d) => META[x].topics.filter(tp => DB.questions.some(q => q.s===x && q.t===tp.id && q.d===d));
+// a topic's basics are "เก็บแล้ว" when 80% of its basic questions are done with at least 70% correct
+const basicOK = (x, t) => { const st = subjStats(x, t, 1); return st.total && st.pct >= 80 && st.acc >= 70; };
+function basicProgress(){ let n = 0, ok = 0; DAILY_POOL.forEach(x => lvTopics(x, 1).forEach(tp => { n++; if(basicOK(x, tp.id)) ok++; })); return {n, ok, pc: n ? Math.round(ok*100/n) : 0}; }
 function pickDaily(roll){
-  const t = today(), n = S.dailyN || 2, rnd = seeded(t + '|' + roll);
+  const t = today(), n = S.dailyN || 2, rnd = seeded(t + '|' + roll + '|' + dlv()), lv = dlv(), D = DLV[lv].d;
   const prev = S.daily ? (S.daily.date !== t ? S.daily.items.map(i=>i.s) : (S.daily.prevSubj||[])) : [];
   let pool = DAILY_POOL.filter(x => !prev.includes(x)); if(pool.length < n) pool = DAILY_POOL.slice();
   pool = pool.map(x => [x, rnd()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).slice(0,n);
-  const items = pool.map(x => { const ts = META[x].topics.map(tp => [tp.id, subjStats(x,tp.id).pct + rnd()*15]).sort((a,b)=>a[1]-b[1]); return {s:x, t:ts[0][0], read:false, done:false}; });
-  return {date:t, roll, items, prevSubj:prev};
+  const items = pool.map(x => {
+    let cand = lvTopics(x, D); if(lv==='basic'){ const left = cand.filter(tp => !basicOK(x, tp.id)); if(left.length) cand = left; } if(!cand.length) cand = META[x].topics;
+    const ts = cand.map(tp => [tp.id, subjStats(x,tp.id,D).pct + rnd()*15]).sort((a,b)=>a[1]-b[1]); return {s:x, t:ts[0][0], read:false, done:false}; });
+  return {date:t, roll, items, prevSubj:prev, lv};
 }
 function ensureDaily(){
   const n = S.dailyN || 2;
-  if(!S.daily || S.daily.date !== today() || S.daily.items.length !== n){ S.daily = pickDaily(S.daily && S.daily.date===today() ? (S.daily.roll||0) : 0); save(); }
+  if(!S.daily || S.daily.date !== today() || S.daily.items.length !== n || (S.daily.lv||'basic') !== dlv()){ S.daily = pickDaily(S.daily && S.daily.date===today() ? (S.daily.roll||0) : 0); save(); }
   return S.daily;
+}
+function DailyLvNote(){
+  const B = basicProgress();
+  const bar = `<div class="xpbar" style="background:var(--soft);margin-top:8px"><i style="width:${B.pc}%"></i></div>`;
+  if(dlv()==='basic') return `<div class="tm" style="margin-top:8px">เก็บพื้นฐานแล้ว <b>${B.ok}/${B.n}</b> บท (${B.pc}%)</div>${bar}${B.pc>=80 ? '<div class="tm" style="margin-top:6px;color:var(--gr)">🎉 พื้นฐานแน่นแล้ว ถ้ามั่นใจ กด "A-Level" ด้านบนเพื่อเปลี่ยนไปสุ่มแนว A-Level</div>' : '<div class="tm" style="margin-top:4px">บทที่ "เก็บแล้ว" คือทำโจทย์พื้นฐานของบทนั้นครบ 80% และตอบถูกอย่างน้อย 70%</div>'}`;
+  return `<div class="tm" style="margin-top:8px">พื้นฐานที่เก็บไว้ ${B.ok}/${B.n} บท (${B.pc}%) · กลับไปทบทวนพื้นฐานได้ทุกเมื่อ</div>${bar}`;
 }
 function DailyCard(){
   const D = ensureDaily(), n = S.dailyN || 2;
   return `<div class="card" style="margin-top:12px">
     <div class="row"><h3 class="grow">บทเรียนวันนี้</h3><div class="seg" style="width:150px"><button data-dn="1" class="${n===1?'on':''}">1 วิชา</button><button data-dn="2" class="${n===2?'on':''}">2 วิชา</button></div></div>
-    <p class="tm" style="margin:4px 0 6px">สุ่มจากบทที่ยังฝึกน้อย อ่านสรุป ข้อควรจำ และสูตร แล้วฝึก 10 ข้อ</p>
+    <div class="seg" style="margin-top:10px">${Object.entries(DLV).map(([k,v]) => `<button data-dlv="${k}" class="${dlv()===k?'on':''}">${k==='basic'?'📗 ':'🎯 '}${v.name}</button>`).join('')}</div>
+    ${DailyLvNote()}
+    <p class="tm" style="margin:6px 0 6px">${dlv()==='basic' ? 'สุ่มทุกวิชา เลือกบทที่พื้นฐานยังไม่แน่น อ่านสรุป แล้วฝึกโจทย์ระดับพื้นฐาน 10 ข้อ' : 'สุ่มทุกวิชา เลือกบทที่ยังฝึกแนว A-Level น้อย อ่านสรุป แล้วฝึกโจทย์แนว A-Level 10 ข้อ'}</p>
     ${D.items.map((it,i) => { const tp = META[it.s].topics.find(x=>x.id===it.t), c = SUBJ[it.s]; return `<div class="row" style="padding:10px 0;border-top:1px solid var(--line)"><div class="ico" style="background:${c.g}">${c.i}</div><div class="grow"><div class="tn">${esc(c.full)} · ${esc(tp.name)}</div><div class="tm" style="color:${it.done?'var(--gr)':'var(--mute)'}">${it.done?'✓ ฝึกแล้ววันนี้':it.read?'อ่านแล้ว · ยังไม่ได้ฝึก':'ยังไม่ได้เริ่ม'}</div></div><button class="btn pu" data-lesson="${i}" style="padding:8px 14px;min-height:42px;white-space:nowrap">เปิดบทเรียน</button></div>`; }).join('')}
     <button class="btn gh w" data-reroll="1" style="margin-top:4px;min-height:42px">สุ่มวิชาใหม่</button>
   </div>`;
@@ -876,7 +893,7 @@ function GateHTML(tps){
   return `<div class="sgate ${warn?'warn':''}" id="sgate">${warn ? '<b>⚠️ ทบทวนความรู้ก่อนทำแบบฝึกหัดนะพีร์</b><span>อ่านสรุปในหน้านี้ ดูคลิปสั้นในแอป หรือคลิป YouTube ให้ครบ 5 นาที แล้วจะทำได้ดีขึ้น</span>' : '<b>⏳ ทบทวนบทนี้อย่างน้อย 5 นาทีก่อนทำแบบฝึกหัด</b><span>เวลานับขณะอ่านหน้านี้ ดูคลิปสอนในแอป หรือเปิดคลิป YouTube ของบทนี้</span>'}
     <div class="sgbar"><i style="width:${pc}%"></i></div><span class="tm">ทบทวนแล้ว ${mmss(done)} · อีก <b>${mmss(left)}</b> นาทีจึงเริ่มทำแบบฝึกหัดได้</span></div>`;
 }
-function LqLabel(s, tp){ const left = gateLeft([[s, tp.id]]); return left ? `🔒 ทำแบบฝึกหัดได้ในอีก ${mmss(left)}` : `ฝึกโจทย์บทนี้ ${Math.min(10,tp.n)} ข้อ`; }
+function LqLabel(s, tp){ const left = gateLeft([[s, tp.id]]); return left ? `🔒 ทำแบบฝึกหัดได้ในอีก ${mmss(left)}` : `ฝึกโจทย์บทนี้${view.lv && DLV[view.lv] ? ' (' + DLV[view.lv].name + ')' : ''} ${Math.min(10,tp.n)} ข้อ`; }
 setInterval(() => {
   if(document.hidden || !DB) return;
   let k = null;
@@ -1356,8 +1373,9 @@ document.addEventListener('click', e => {
   if(d.addev){ addEvent(); return; }
   if(d.delev){ if(PORT.confirm===d.delev){ PORT.col.doc(d.delev).delete().then(()=>toast('ลบแล้ว')).catch(()=>toast('ลบไม่สำเร็จ')); PORT.confirm=null; } else { PORT.confirm = d.delev; render(); } return; }
   if(d.dn){ S.dailyN = +d.dn; ensureDaily(); render(); return; }
+  if(d.dlv){ if(S.dlv !== d.dlv){ S.dlv = d.dlv; ensureDaily(); save(); toast('บทเรียนวันนี้: ' + DLV[d.dlv].name); } render(); return; }
   if(d.reroll){ S.daily = pickDaily((S.daily.roll||0)+1); save(); render(); return; }
-  if(d.lesson!==undefined){ const it = S.daily.items[+d.lesson]; it.read = true; save(); go('lesson',{s:it.s, t:it.t, from:'home'}); return; }
+  if(d.lesson!==undefined){ const it = S.daily.items[+d.lesson]; it.read = true; save(); go('lesson',{s:it.s, t:it.t, from:'home', lv:S.daily.lv||'basic'}); return; }
   if(d.limgdel){ if(LIMG.confirm===d.limgdel){ LIMG.confirm=null; deleteImg(d.limgdel); } else { LIMG.confirm=d.limgdel; render(); } return; }
   if(d.flow){
     const s2 = view.tab==='clip' ? CLIP.s : view.s, t2 = view.tab==='clip' ? CLIP.t : view.t, nm = META[s2].topics.find(x=>x.id===t2).name;
@@ -1375,7 +1393,8 @@ document.addEventListener('click', e => {
   if(d.mmleaf){ go('lesson',{s:learnSubj, t:d.mmleaf, from:'mindmap'}); return; }
   if(d.mms){ learnSubj = d.mms; render(); return; }
   if(d.readl){ go('lesson',{s:learnSubj, t:d.readl, from:'learn'}); return; }
-  if(d.lessonq){ const ls = view.s, lt = view.t; const pool = DB.questions.filter(q=>q.s===ls && q.t===lt); if(startQuiz(pickFromPool(pool,10),'learn', META[ls].topics.find(x=>x.id===lt).name)){ quiz.lesson = [ls, lt]; } return; }
+  if(d.lessonq){ const ls = view.s, lt = view.t; let pool = DB.questions.filter(q=>q.s===ls && q.t===lt);
+    if(view.lv && DLV[view.lv]){ const lp = pool.filter(q => q.d===DLV[view.lv].d); if(lp.length >= 5) pool = lp; } if(startQuiz(pickFromPool(pool,10),'learn', META[ls].topics.find(x=>x.id===lt).name)){ quiz.lesson = [ls, lt]; } return; }
   if(d.quick){
     if(d.quick==='mix'){ const core = DB.questions.filter(q=>['bio','chem','physics','math','eng','tpat'].includes(q.s)); startQuiz(pickFromPool(core,20),'learn','สุ่มรวมทุกวิชา'); }
     if(d.quick==='wrong'){ const w = Object.entries(S.ans).filter(([id,a])=>!a.c&&BYID[id]).map(([id])=>BYID[id]); if(w.length) startQuiz(shuffle(w).slice(0,20),'learn','ทบทวนข้อผิด'); }
